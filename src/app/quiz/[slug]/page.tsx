@@ -10,7 +10,7 @@ import BreadcrumbSchema from '@/components/SEO/BreadcrumbSchema';
 import { SITE_URL, ADSENSE_CONFIG } from '@/lib/constants';
 import { stripHtml, formatDuration, difficultyToEnglish, categoryToEnglish } from '@/lib/utils';
 import { prepareExplanationContent } from '@/lib/lesson-document';
-import { buildQuizIntro } from '@/lib/seo-content';
+import { buildQuizIntro, buildQuizQuestionSummary } from '@/lib/seo-content';
 import { ensureQuizAbout, quizQuestionStems } from '@/lib/quiz-ai-about';
 import { resolveSeoDescription, resolveSeoTitle, buildQuizPublicTitle } from '@/lib/seo-meta';
 import DisplayAd from '@/components/Ads/DisplayAd';
@@ -145,13 +145,21 @@ export default async function QuizPage({ params }: PageProps) {
   const duration = quiz.acf?.duree_estimee;
   const questionCount = quiz.acf?.nombre_questions || 0;
   const category = quiz.acf?.categorie;
-  const bottomDescription = await ensureQuizAbout(
-    quiz.prismaId || '',
+  const questionFallback = buildQuizQuestionSummary({
     title,
-    quizQuestionStems(quiz.acf?.questions),
-    quiz.aiAbout || '',
-    quiz.aiAboutHash || ''
-  );
+    category,
+    questionCount,
+    durationMinutes: duration,
+    questions: quiz.acf?.questions,
+  });
+  const bottomDescription =
+    (await ensureQuizAbout(
+      quiz.prismaId || '',
+      title,
+      quizQuestionStems(quiz.acf?.questions),
+      quiz.aiAbout || '',
+      quiz.aiAboutHash || ''
+    )) || questionFallback;
   const explanationDocument = prepareExplanationContent(quiz.explanation || '');
   const hasExplanation = Boolean(
     explanationDocument &&

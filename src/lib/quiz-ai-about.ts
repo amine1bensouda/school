@@ -25,6 +25,15 @@ export function quizQuestionStems(
     .join('\n');
 }
 
+function resolveModel(base: string, configured: string): string {
+  const onGroq = base.includes('groq.com');
+  const retiredGroq = configured === 'llama-3.3-70b-versatile' || configured === 'llama-3.1-8b-instant';
+  if (onGroq && (!configured || configured === 'gpt-4o-mini' || retiredGroq)) {
+    return 'openai/gpt-oss-120b';
+  }
+  return configured || 'gpt-4o-mini';
+}
+
 function contentHash(title: string, stems: string): string {
   return createHash('sha256').update(`${title}\n${stems}`).digest('hex').slice(0, 32);
 }
@@ -45,7 +54,8 @@ async function askQuizModel(title: string, stems: string): Promise<string> {
   if (!apiKey || !stems.trim()) return '';
 
   const base = (process.env.QUIZ_AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-  const model = (process.env.QUIZ_AI_MODEL || 'gpt-4o-mini').trim();
+  const configured = (process.env.QUIZ_AI_MODEL || '').trim();
+  const model = resolveModel(base, configured);
   const numbered = stems
     .split('\n')
     .map((line, i) => `${i + 1}. ${line}`)
@@ -60,7 +70,7 @@ async function askQuizModel(title: string, stems: string): Promise<string> {
     body: JSON.stringify({
       model,
       temperature: 0.4,
-      max_tokens: 320,
+      max_tokens: 700,
       messages: [
         {
           role: 'system',
@@ -110,10 +120,14 @@ export const ensureQuizAbout = cache(async function ensureQuizAbout(
   try {
     const text = await askQuizModel(title, stems);
     if (!text) return storedAbout || '';
-    await prisma.quiz.update({
-      where: { id: prismaId },
-      data: { aiAbout: text, aiAboutHash: hash },
-    });
+    try {
+      await prisma.quiz.update({
+        where: { id: prismaId },
+        data: { aiAbout: text, aiAboutHash: hash },
+      });
+    } catch (saveError) {
+      console.error('Quiz AI summary save failed:', saveError);
+    }
     return text;
   } catch (error) {
     console.error('Quiz AI summary failed:', error);
