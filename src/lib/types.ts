@@ -15,6 +15,9 @@ export interface Quiz {
   };
   /** Editorial explanation shown on the public quiz page */
   explanation?: string | null;
+  /** Cached AI summary of this quiz's questions */
+  aiAbout?: string | null;
+  aiAboutHash?: string | null;
   /** SEO overrides (Google title / description) */
   metaTitle?: string | null;
   metaDescription?: string | null;

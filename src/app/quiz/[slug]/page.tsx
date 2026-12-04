@@ -10,7 +10,8 @@ import BreadcrumbSchema from '@/components/SEO/BreadcrumbSchema';
 import { SITE_URL, ADSENSE_CONFIG } from '@/lib/constants';
 import { stripHtml, formatDuration, difficultyToEnglish, categoryToEnglish } from '@/lib/utils';
 import { prepareExplanationContent } from '@/lib/lesson-document';
-import { buildQuizIntro, buildQuizQuestionSummary } from '@/lib/seo-content';
+import { buildQuizIntro } from '@/lib/seo-content';
+import { ensureQuizAbout, quizQuestionStems } from '@/lib/quiz-ai-about';
 import { resolveSeoDescription, resolveSeoTitle, buildQuizPublicTitle } from '@/lib/seo-meta';
 import DisplayAd from '@/components/Ads/DisplayAd';
 
@@ -56,13 +57,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
   const fallbackDescription = stripHtml(quiz.excerpt?.rendered || quiz.content.rendered);
   const seoTitle = resolveSeoTitle(quiz.metaTitle, title);
-  const questionSummary = buildQuizQuestionSummary({
+  const questionSummary = await ensureQuizAbout(
+    quiz.prismaId || '',
     title,
-    category: quiz.acf?.categorie,
-    questionCount: quiz.acf?.nombre_questions,
-    durationMinutes: quiz.acf?.duree_estimee,
-    questions: quiz.acf?.questions,
-  });
+    quizQuestionStems(quiz.acf?.questions),
+    quiz.aiAbout || '',
+    quiz.aiAboutHash || ''
+  );
   const seoDescription = resolveSeoDescription(
     quiz.metaDescription,
     fallbackDescription,
@@ -144,13 +145,13 @@ export default async function QuizPage({ params }: PageProps) {
   const duration = quiz.acf?.duree_estimee;
   const questionCount = quiz.acf?.nombre_questions || 0;
   const category = quiz.acf?.categorie;
-  const bottomDescription = buildQuizQuestionSummary({
+  const bottomDescription = await ensureQuizAbout(
+    quiz.prismaId || '',
     title,
-    category,
-    questionCount,
-    durationMinutes: duration,
-    questions: quiz.acf?.questions,
-  });
+    quizQuestionStems(quiz.acf?.questions),
+    quiz.aiAbout || '',
+    quiz.aiAboutHash || ''
+  );
   const explanationDocument = prepareExplanationContent(quiz.explanation || '');
   const hasExplanation = Boolean(
     explanationDocument &&

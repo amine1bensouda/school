@@ -497,6 +497,8 @@ export function convertPrismaQuizToQuiz(prismaQuiz: any): Quiz {
       rendered: prismaQuiz.excerpt || '',
     },
     explanation: prismaQuiz.explanation || null,
+    aiAbout: prismaQuiz.aiAbout || null,
+    aiAboutHash: prismaQuiz.aiAboutHash || null,
     metaTitle: prismaQuiz.metaTitle || null,
     metaDescription: prismaQuiz.metaDescription || null,
     featured_media: 0,

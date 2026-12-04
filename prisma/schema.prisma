@@ -85,6 +85,8 @@ model Quiz {
   description      String?
   excerpt          String?
   explanation      String?
+  aiAbout          String?
+  aiAboutHash      String?
   metaTitle        String?
   metaDescription  String?
   duration         Int            @default(10)
