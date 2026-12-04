@@ -22,6 +22,14 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'crackthecurve.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.crackthecurve.com',
+      },
+      {
+        protocol: 'https',
         hostname: 'picsum.photos',
       },
       {

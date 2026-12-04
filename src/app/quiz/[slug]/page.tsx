@@ -9,9 +9,8 @@ import QuizQuestionsSeoContent from '@/components/SEO/QuizQuestionsSeoContent';
 import BreadcrumbSchema from '@/components/SEO/BreadcrumbSchema';
 import { SITE_URL, ADSENSE_CONFIG } from '@/lib/constants';
 import { stripHtml, formatDuration, difficultyToEnglish, categoryToEnglish } from '@/lib/utils';
-import { sanitizeHtml } from '@/lib/sanitize-html';
 import { prepareExplanationContent } from '@/lib/lesson-document';
-import { buildQuizIntro, extractQuestionSnippets } from '@/lib/seo-content';
+import { buildQuizIntro, buildQuizQuestionSummary } from '@/lib/seo-content';
 import { resolveSeoDescription, resolveSeoTitle, buildQuizPublicTitle } from '@/lib/seo-meta';
 import DisplayAd from '@/components/Ads/DisplayAd';
 
@@ -57,9 +56,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
   const fallbackDescription = stripHtml(quiz.excerpt?.rendered || quiz.content.rendered);
   const seoTitle = resolveSeoTitle(quiz.metaTitle, title);
+  const questionSummary = buildQuizQuestionSummary({
+    title,
+    category: quiz.acf?.categorie,
+    questionCount: quiz.acf?.nombre_questions,
+    durationMinutes: quiz.acf?.duree_estimee,
+    questions: quiz.acf?.questions,
+  });
   const seoDescription = resolveSeoDescription(
     quiz.metaDescription,
     fallbackDescription,
+    questionSummary,
     buildQuizIntro({
       title,
       category: quiz.acf?.categorie,
@@ -133,24 +140,17 @@ export default async function QuizPage({ params }: PageProps) {
     category: quiz.acf?.categorie,
     slug: canonicalSlug,
   });
-  const description = quiz.excerpt?.rendered || '';
   const difficulty = quiz.acf?.niveau_difficulte;
   const duration = quiz.acf?.duree_estimee;
   const questionCount = quiz.acf?.nombre_questions || 0;
   const category = quiz.acf?.categorie;
-  const excerptPlain = stripHtml(description).trim();
-  const questionSnippets = extractQuestionSnippets(quiz.acf?.questions || []);
-  const generatedIntro = buildQuizIntro({
+  const bottomDescription = buildQuizQuestionSummary({
     title,
     category,
-    difficulty,
     questionCount,
     durationMinutes: duration,
-    existingExcerptPlain: excerptPlain,
-    questionSnippets,
+    questions: quiz.acf?.questions,
   });
-  // Texte d'intro visible : excerpt HTML, sinon meta description SEO, sinon intro générée
-  const seoIntroText = (quiz.metaDescription || '').trim();
   const explanationDocument = prepareExplanationContent(quiz.explanation || '');
   const hasExplanation = Boolean(
     explanationDocument &&
@@ -215,23 +215,6 @@ export default async function QuizPage({ params }: PageProps) {
             )}
 
             <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-gray-200">
-              {description && (
-                <div 
-                  className="text-lg md:text-xl text-gray-700 mb-6 leading-relaxed prose prose-lg max-w-none"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
-                />
-              )}
-              {!description && seoIntroText && (
-                <p className="text-base md:text-lg text-gray-700 mb-8 leading-relaxed">
-                  {seoIntroText}
-                </p>
-              )}
-              {!description && !seoIntroText && generatedIntro && (
-                <p className="text-base md:text-lg text-gray-700 mb-8 leading-relaxed">
-                  {generatedIntro}
-                </p>
-              )}
-
               {/* Métadonnées modernisées */}
               {metadataCount > 0 && (
               <div className={`grid ${gridColsClass} gap-4`}>
@@ -299,6 +282,13 @@ export default async function QuizPage({ params }: PageProps) {
           <QuizQuestionsSeoContent quiz={quiz} />
 
           <QuizPlayer quiz={quiz} />
+
+          {bottomDescription && (
+            <section className="mt-12 rounded-2xl border border-gray-200 bg-white p-6 md:p-8 shadow-lg">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">About this quiz</h2>
+              <p className="text-base md:text-lg text-gray-700 leading-relaxed">{bottomDescription}</p>
+            </section>
+          )}
 
           {hasExplanation && explanationDocument && (
             <section className="mt-12 mb-12 rounded-2xl border border-gray-200 bg-white p-6 md:p-8 shadow-lg overflow-hidden">

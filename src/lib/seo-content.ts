@@ -173,6 +173,91 @@ export function buildStudyTip(percentage: number, category?: string): string {
   return `Focus on ${topic} fundamentals before the next quiz. Re-read explanations for incorrect answers, then retake to measure improvement.`;
 }
 
+const QUESTION_TOPICS: Array<{ label: string; pattern: RegExp }> = [
+  { label: 'equations and expressions', pattern: /equation|expression|solve|simplif/i },
+  { label: 'functions and graphs', pattern: /function|graph|slope|coordinate|line/i },
+  { label: 'polynomials', pattern: /polynomial|factor|quadratic|x\s*\^/i },
+  { label: 'fractions, decimals, and percents', pattern: /fraction|decimal|percent|%/i },
+  { label: 'geometry and measurement', pattern: /area|perimeter|volume|angle|triangle|circle|cylinder|cone|surface/i },
+  { label: 'rates, ratios, and averages', pattern: /\brate\b|ratio|average|speed|miles|mean/i },
+  { label: 'probability and data', pattern: /probability|dot plot|data|selected at random/i },
+  { label: 'exponents and scientific notation', pattern: /exponent|scientific notation|\^/i },
+  { label: 'word problems', pattern: /how much|how many|cost|ticket|dollar/i },
+];
+
+function cleanQuestionStem(text: string): string {
+  return stripHtml(text)
+    .replace(/\$+/g, ' ')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[{}^_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Paragraphe affiché sous le quiz, écrit à partir des questions réelles
+ * (sujets détectés + amorces nettoyées), sans recopier les énoncés bruts.
+ */
+export function buildQuizQuestionSummary(params: {
+  title: string;
+  category?: string;
+  questionCount?: number;
+  durationMinutes?: number;
+  questions?: Array<{ texte_question?: string; title?: { rendered?: string } }>;
+}): string {
+  const title = params.title.trim();
+  const category = params.category ? categoryToEnglish(params.category) : '';
+  const qCount = params.questionCount && params.questionCount > 0 ? params.questionCount : null;
+  const duration =
+    params.durationMinutes && params.durationMinutes > 0
+      ? formatDuration(params.durationMinutes)
+      : null;
+
+  const stems = (params.questions || [])
+    .map((q) => cleanQuestionStem(q.texte_question || q.title?.rendered || ''))
+    .filter((t) => t.length > 24 && !/^Question\s+\d+$/i.test(t));
+
+  const blob = stems.join(' ');
+  const topics = QUESTION_TOPICS.filter((topic) => topic.pattern.test(blob)).map((topic) => topic.label);
+  const uniqueTopics = topics.slice(0, 4);
+
+  const samples = stems
+    .slice(0, 2)
+    .map((stem) => {
+      const sentence = stem.split(/(?<=[.?!])\s/)[0] || stem;
+      const short = sentence.length > 140 ? `${sentence.slice(0, 137).trim()}…` : sentence;
+      return short.replace(/[“”"]/g, '');
+    })
+    .filter(Boolean);
+
+  const parts: string[] = [];
+  parts.push(
+    `${title} is a practice set${category ? ` in ${category}` : ''} on ${SITE_NAME}${
+      qCount ? ` with ${qCount} question${qCount === 1 ? '' : 's'}` : ''
+    }${duration ? `, about ${duration}` : ''}.`
+  );
+
+  if (uniqueTopics.length > 0) {
+    const list =
+      uniqueTopics.length === 1
+        ? uniqueTopics[0]
+        : `${uniqueTopics.slice(0, -1).join(', ')} and ${uniqueTopics[uniqueTopics.length - 1]}`;
+    parts.push(`The questions focus on ${list}.`);
+  }
+
+  if (samples.length > 0) {
+    parts.push(
+      `You will work through problems such as ${samples.map((s) => s.replace(/\.$/, '')).join(', and ')}.`
+    );
+  }
+
+  parts.push(
+    'Answer each item, then review the explanations for anything you miss before you retake the set.'
+  );
+
+  return parts.join(' ');
+}
+
 /** Snippets texte pour différencier l'intro SEO d'un quiz. */
 export function extractQuestionSnippets(
   questions: Array<{ texte_question?: string; title?: { rendered?: string } }>,
