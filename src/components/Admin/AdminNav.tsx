@@ -17,6 +17,7 @@ function AdminNavLinks() {
     { href: '/admin/modules', label: 'Modules', icon: '📦', match: 'prefix' as const },
     { href: '/admin/lessons', label: 'Lessons', icon: '📄', match: 'prefix' as const },
     { href: '/admin/quizzes', label: 'Quizzes', icon: '📝', match: 'prefix' as const },
+    { href: '/admin/question-display', label: 'Affichage', icon: '⚠️', match: 'prefix' as const },
     { href: '/admin/sync', label: 'Sync premium', icon: '🔄', match: 'prefix' as const },
     { href: '/admin/blogs', label: 'Blogs', icon: '📰', match: 'prefix' as const },
     { href: '/admin/pages', label: 'Pages', icon: '📄', match: 'prefix' as const },
