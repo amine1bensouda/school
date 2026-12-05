@@ -9,11 +9,11 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (!(process.env.QUIZ_AI_API_KEY || '').trim()) {
     return NextResponse.json(
-      { error: 'QUIZ_AI_API_KEY manquante sur le serveur' },
+      { error: 'QUIZ_AI_API_KEY is missing on the server' },
       { status: 400 }
     );
   }
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const notes = await explainDisplayIssuesWithAi(issues);
     return NextResponse.json({ notes });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Analyse IA impossible';
+    const message = error instanceof Error ? error.message : 'AI review failed';
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }

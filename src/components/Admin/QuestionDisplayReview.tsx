@@ -19,18 +19,18 @@ export default function QuestionDisplayReview({ issues }: { issues: QuestionDisp
       });
       const data = (await response.json()) as { notes?: Record<string, string>; error?: string };
       if (!response.ok) {
-        setStatus(data.error || 'Analyse impossible');
+        setStatus(data.error || 'Review failed');
         return;
       }
       setNotes(data.notes || {});
       const count = Object.keys(data.notes || {}).length;
       setStatus(
         count > 0
-          ? `L’IA a commenté ${count} question${count > 1 ? 's' : ''} (les 25 premières).`
-          : 'L’IA n’a renvoyé aucun commentaire.'
+          ? `The AI commented on ${count} question${count > 1 ? 's' : ''} (the first 25).`
+          : 'The AI returned no comments.'
       );
     } catch {
-      setStatus('Analyse impossible');
+      setStatus('Review failed');
     } finally {
       setLoading(false);
     }
@@ -45,7 +45,7 @@ export default function QuestionDisplayReview({ issues }: { issues: QuestionDisp
           disabled={loading || issues.length === 0}
           className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
         >
-          {loading ? 'Analyse…' : 'Faire relire par l’IA'}
+          {loading ? 'Reviewing…' : 'Review with AI'}
         </button>
         {status && <p className="text-sm text-gray-600">{status}</p>}
       </div>
@@ -66,7 +66,7 @@ export default function QuestionDisplayReview({ issues }: { issues: QuestionDisp
                     href={`/admin/quizzes/${encodeURIComponent(issue.quizSlug)}/edit`}
                     className="px-3 py-1 rounded-lg bg-indigo-600 text-white text-sm"
                   >
-                    Modifier
+                    Edit
                   </a>
                   <a
                     href={`/quiz/${encodeURIComponent(issue.quizSlug)}`}
@@ -74,7 +74,7 @@ export default function QuestionDisplayReview({ issues }: { issues: QuestionDisp
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Voir
+                    View
                   </a>
                 </div>
               </div>
@@ -88,7 +88,7 @@ export default function QuestionDisplayReview({ issues }: { issues: QuestionDisp
               </ul>
               {note && (
                 <p className={`mt-3 text-sm rounded-lg px-3 py-2 ${ok ? 'bg-green-50 text-green-800' : 'bg-indigo-50 text-indigo-900'}`}>
-                  IA : {note}
+                  AI: {note}
                 </p>
               )}
             </article>

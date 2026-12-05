@@ -14,7 +14,7 @@ type AnswerInput = { text?: string | null; imageUrl?: string | null };
 
 function excerptOf(text: string): string {
   const plain = stripHtml(text).replace(/\s+/g, ' ').trim();
-  if (!plain) return '(vide)';
+  if (!plain) return '(empty)';
   return plain.length > 180 ? `${plain.slice(0, 177).trim()}…` : plain;
 }
 
@@ -37,7 +37,7 @@ function environmentsMatch(formula: string): boolean {
 
 async function katexError(formula: string, displayMode: boolean): Promise<string | null> {
   const source = formula.trim();
-  if (!source) return 'formule vide';
+  if (!source) return 'empty formula';
   try {
     const katex = (await import('katex')).default;
     katex.renderToString(source, {
@@ -47,7 +47,7 @@ async function katexError(formula: string, displayMode: boolean): Promise<string
     });
     return null;
   } catch (error) {
-    const message = error instanceof Error ? error.message.split('\n')[0] : 'formule illisible';
+    const message = error instanceof Error ? error.message.split('\n')[0] : 'unreadable formula';
     return message.replace(/^KaTeX parse error:\s*/i, '').slice(0, 160);
   }
 }
@@ -58,31 +58,31 @@ export async function inspectQuestionText(raw: string, answers: AnswerInput[] = 
   const plain = stripHtml(source).replace(/\s+/g, ' ').trim();
 
   if (!plain || /^Question\s+\d+$/i.test(plain)) {
-    reasons.push('Texte de question vide ou placeholder');
+    reasons.push('Question text is empty or a placeholder');
   }
   if (/^(a:\d+:\{|s:\d+:|O:\d+:)/.test(source)) {
-    reasons.push('Contenu PHP sérialisé, illisible à l’écran');
+    reasons.push('Serialized PHP content, unreadable on screen');
   }
   if (/class=["']katex|mathml|<annotation/i.test(source)) {
-    reasons.push('HTML KaTeX déjà rendu dans le texte : la formule peut s’afficher en double');
+    reasons.push('KaTeX HTML is already stored in the text, so the formula may appear twice');
   }
   if (/&amp;(amp|lt|gt|quot|#\d+);/i.test(source)) {
-    reasons.push('Caractères encodés deux fois (&amp;lt; etc.)');
+    reasons.push('Characters are encoded twice (&amp;lt; and similar)');
   }
   if (/\\\(|\\\[/.test(plain)) {
-    reasons.push('Délimiteurs \\( \\) ou \\[ \\] : la formule reste en texte brut');
+    reasons.push('Uses \\( \\) or \\[ \\] delimiters, so the formula stays as raw text');
   }
   if (/<img\b[^>]*>/i.test(source)) {
     const images = source.match(/<img\b[^>]*>/gi) || [];
     const broken = images.some((tag) => !/\ssrc\s*=\s*["'][^"']+["']/i.test(tag));
-    if (broken) reasons.push('Image sans adresse');
+    if (broken) reasons.push('Image has no address');
   }
 
   const blockCount = (plain.match(/\$\$/g) || []).length;
-  if (blockCount % 2 === 1) reasons.push('Formule $$ non fermée');
+  if (blockCount % 2 === 1) reasons.push('Unclosed $$ formula');
   const withoutBlocks = plain.replace(/\$\$[\s\S]*?\$\$/g, '');
   const inlineCount = (withoutBlocks.match(/(?<!\$)\$(?!\$)/g) || []).length;
-  if (inlineCount % 2 === 1) reasons.push('Formule $ non fermée');
+  if (inlineCount % 2 === 1) reasons.push('Unclosed $ formula');
 
   const formulas: Array<{ formula: string; display: boolean }> = [];
   for (const match of plain.matchAll(/\$\$([\s\S]*?)\$\$/g)) {
@@ -94,25 +94,25 @@ export async function inspectQuestionText(raw: string, answers: AnswerInput[] = 
 
   for (const item of formulas.slice(0, 12)) {
     if (!braceBalance(item.formula) || !environmentsMatch(item.formula)) {
-      reasons.push('Accolades ou environnement LaTeX non fermés');
+      reasons.push('Unclosed LaTeX braces or environment');
       break;
     }
     const error = await katexError(item.formula, item.display);
     if (error) {
-      reasons.push(`Formule illisible : ${error}`);
+      reasons.push(`Unreadable formula: ${error}`);
       break;
     }
   }
 
   if (answers.length === 0) {
-    reasons.push('Aucune réponse');
+    reasons.push('No answers');
   } else {
     const emptyAnswers = answers.filter((answer) => {
       const text = stripHtml(answer.text || '').trim();
       return !text && !(answer.imageUrl || '').trim();
     });
     if (emptyAnswers.length === answers.length) {
-      reasons.push('Toutes les réponses sont vides');
+      reasons.push('All answers are empty');
     }
     for (const answer of answers.slice(0, 6)) {
       const answerPlain = stripHtml(answer.text || '');
@@ -121,7 +121,7 @@ export async function inspectQuestionText(raw: string, answers: AnswerInput[] = 
         if (!formula) continue;
         const error = await katexError(formula, Boolean(match[1]));
         if (error) {
-          reasons.push(`Réponse illisible : ${error}`);
+          reasons.push(`Unreadable answer: ${error}`);
           break;
         }
       }
@@ -203,7 +203,7 @@ export async function explainDisplayIssuesWithAi(
         {
           role: 'system',
           content:
-            'Tu vérifies des questions de quiz de maths déjà signalées par un contrôle d’affichage. Pour chaque id, une phrase en français : ce que l’élève verrait de cassé. Si le signalement est un faux positif, commence la phrase par "OK —". Réponds uniquement par un JSON array [{"id":"...","note":"..."}].',
+            'You review math quiz questions already flagged by a display check. For each id, write one English sentence describing what the student would see broken. If the flag is a false positive, start the sentence with "OK —". Reply only with a JSON array [{"id":"...","note":"..."}].',
         },
         { role: 'user', content: JSON.stringify(sample) },
       ],

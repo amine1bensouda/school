@@ -34,12 +34,12 @@ export default async function QuestionDisplayPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
-          Questions mal affichées
+          Display issues
         </h1>
         <p className="text-gray-600">
           {issues.length === 0
-            ? 'Aucune question cassée détectée sur les quiz publiés.'
-            : `${issues.length} question${issues.length > 1 ? 's' : ''} dans ${quizCount} quiz. Le contrôle relit le LaTeX comme la page publique. Le bouton IA commente les 25 premières.`}
+            ? 'No broken questions found in published quizzes.'
+            : `${issues.length} question${issues.length > 1 ? 's' : ''} in ${quizCount} quiz${quizCount > 1 ? 'zes' : ''}. The check renders LaTeX the same way as the public page. The AI button comments on the first 25.`}
         </p>
       </div>
       {issues.length > 0 && <QuestionDisplayReview issues={issues} />}
