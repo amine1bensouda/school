@@ -34,17 +34,27 @@ function resolveModel(base: string, configured: string): string {
   return configured || 'gpt-4o-mini';
 }
 
+const ABOUT_VERSION = 'v2-human-long';
+
 function contentHash(title: string, stems: string): string {
-  return createHash('sha256').update(`${title}\n${stems}`).digest('hex').slice(0, 32);
+  return createHash('sha256').update(`${ABOUT_VERSION}\n${title}\n${stems}`).digest('hex').slice(0, 32);
 }
 
 function tidyModelText(raw: string): string {
-  let text = raw.replace(/\s+/g, ' ').trim();
+  let text = raw
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   text = text.replace(/^["“]|["”]$/g, '').trim();
-  if (text.length > 1100) {
-    const cut = text.slice(0, 1100);
+  text = text.replace(/\s*[—–]\s*/g, ', ');
+  text = text.replace(/,\s*,/g, ', ');
+  text = text.replace(/,\s*([.!?])/g, '$1');
+  if (text.length > 2200) {
+    const cut = text.slice(0, 2200);
     const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    text = (end > 400 ? cut.slice(0, end + 1) : cut).trim();
+    text = (end > 700 ? cut.slice(0, end + 1) : cut).trim();
   }
   return text;
 }
@@ -69,13 +79,13 @@ async function askQuizModel(title: string, stems: string): Promise<string> {
     },
     body: JSON.stringify({
       model,
-      temperature: 0.4,
-      max_tokens: 700,
+      temperature: 0.7,
+      max_tokens: 1400,
       messages: [
         {
           role: 'system',
           content:
-            'You describe one math practice quiz from its questions only. Write 2 or 3 sentences of plain English that could only fit THIS quiz: name the actual skills, quantities, and problem types you see. Do not invent topics that are absent. Do not quote formulas or copy question text. Do not reveal answers, choices, or the correct option. Do not mention a website, a study tip, or a generic call to action. No title, no markdown, no bullet list.',
+            'You just looked through one math practice quiz and you are telling a student, in your own words, what is actually in it. Write three short paragraphs, about 170 to 230 words. Use only the questions you were given. Name the real skills, the kinds of numbers, and two or three situations from those questions, without copying a full question and without giving away any answer. Sound like a person who writes by hand: short and long sentences mixed, plain words, no lecture voice. Never use an em dash or an en dash. Use commas and periods instead. Do not use a hyphen to set off a side comment. Do not start with "This quiz" more than once. Avoid "delve", "robust", "comprehensive", "it is worth noting", "not only", "in conclusion", and "overall". No title, no markdown, no bullet list, no website name, no study tips.',
         },
         {
           role: 'user',
@@ -95,7 +105,7 @@ async function askQuizModel(title: string, stems: string): Promise<string> {
     choices?: Array<{ message?: { content?: string } }>;
   };
   const text = tidyModelText(data.choices?.[0]?.message?.content || '');
-  if (text.length < 80) return '';
+  if (text.length < 500) return '';
   if (/as an ai|i cannot|i'm unable/i.test(text)) return '';
   return text;
 }

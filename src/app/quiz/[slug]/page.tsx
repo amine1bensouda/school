@@ -295,7 +295,11 @@ export default async function QuizPage({ params }: PageProps) {
           {bottomDescription && (
             <section className="mt-12 rounded-2xl border border-gray-200 bg-white p-6 md:p-8 shadow-lg">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">About this quiz</h2>
-              <p className="text-base md:text-lg text-gray-700 leading-relaxed">{bottomDescription}</p>
+              <div className="space-y-4 text-base md:text-lg text-gray-700 leading-relaxed">
+                {bottomDescription.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
             </section>
           )}
 
