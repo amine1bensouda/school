@@ -1,5 +1,5 @@
 const TYPED_QUESTION_TYPES = new Set([
-  'textelebre',
+  'textelibre',
   'text_input',
   'open_ended',
   'short_answer',
