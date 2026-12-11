@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Quiz } from '@/lib/types';
 import { questionStemNeedsHtmlRenderer } from '@/lib/utils';
+import { isTypedQuestionType } from '@/lib/typed-question';
 import MathRenderer from './MathRenderer';
 import HtmlWithMathRenderer from '@/components/Common/HtmlWithMathRenderer';
 import QuizCorrectionSidebar from './QuizCorrectionSidebar';
@@ -77,7 +78,7 @@ export default function QuizCorrection({ quiz }: QuizCorrectionProps) {
   const mediaUrl = currentQuestion.media || currentQuestion.acf?.media_url;
   const explication = currentQuestion.explication || currentQuestion.acf?.explication || '';
   const questionType = currentQuestion.type_question || currentQuestion.acf?.type_question || 'QCM';
-  const isTextInput = questionType === 'TexteLibre' || questionType === 'text_input' || questionType === 'open_ended';
+  const isTextInput = isTypedQuestionType(questionType);
 
   return (
     <div className="flex flex-col lg:flex-row gap-0 items-start">

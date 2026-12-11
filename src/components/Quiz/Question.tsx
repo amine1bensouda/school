@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import type { Question as QuestionType } from '@/lib/types';
 import { questionStemNeedsHtmlRenderer } from '@/lib/utils';
+import { isTypedQuestionType } from '@/lib/typed-question';
 import MathRenderer from './MathRenderer';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import HtmlWithMathRenderer from '@/components/Common/HtmlWithMathRenderer';
@@ -92,7 +93,7 @@ export default function Question({
   const explication = question.explication || question.acf?.explication;
   const points = question.points || question.acf?.points;
   const questionType = question.type_question || question.acf?.type_question || 'QCM';
-  const isTextInput = questionType === 'TexteLibre' || questionType === 'text_input' || questionType === 'open_ended';
+  const isTextInput = isTypedQuestionType(questionType);
 
   // Diagnostic détaillé si pas de réponses (sauf pour texte libre)
   if (answers.length === 0 && !isTextInput) {

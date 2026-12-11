@@ -3,6 +3,7 @@ import { prisma } from './db';
 import type { Quiz, Question, Category } from './types';
 import { getPublishedQuizListData, QUIZZES_CACHE_TAG } from './cache';
 import { INDEXABLE_QUIZ_WHERE, PUBLISHED_QUIZ_WHERE } from './quiz-filters';
+import { isTypedQuestionType } from './typed-question';
 
 /**
  * Service pour gérer les quiz avec Prisma
@@ -458,7 +459,7 @@ export function convertPrismaQuizToQuiz(prismaQuiz: any): Quiz {
   const rawQuestions = Array.isArray(prismaQuiz.questions) ? prismaQuiz.questions : [];
   const questions = rawQuestions.map((q: any) => {
     const answers = Array.isArray(q.answers) ? q.answers : [];
-    const typeQuestion = q.type === 'true_false' ? 'VraiFaux' : (q.type === 'text_input' ? 'TexteLibre' : 'QCM');
+    const typeQuestion = q.type === 'true_false' ? 'VraiFaux' : (isTypedQuestionType(q.type) ? 'TexteLibre' : 'QCM');
 
     return {
       id: q.id,
