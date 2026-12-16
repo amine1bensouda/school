@@ -125,8 +125,19 @@ export default function LessonForm({ initialData, defaultModuleId, hideModuleFie
         router.push('/admin/lessons');
         router.refresh();
       } else {
-        const data = await response.json();
-        alert(data.details || data.error || 'Error saving');
+        let message = `Error saving (HTTP ${response.status})`;
+        if (response.status === 413) {
+          message =
+            'The lesson content is too large for the server (HTTP 413). Increase client_max_body_size in nginx, for example 50m.';
+        } else {
+          try {
+            const data = await response.json();
+            message = data.details || data.error || message;
+          } catch {
+            // Réponse non JSON (proxy, timeout...), on garde le code HTTP.
+          }
+        }
+        alert(message);
       }
     } catch (error) {
       console.error('Save error:', error);
