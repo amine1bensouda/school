@@ -1,6 +1,13 @@
 import CourseForm from '@/components/Admin/CourseForm';
 
-export default function NewCoursePage() {
+export default async function NewCoursePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ world?: string }> | { world?: string };
+}) {
+  const resolved = await Promise.resolve(searchParams || {});
+  const world = resolved.world === 'k12' ? 'k12' : 'quiz';
+
   return (
     <div className="space-y-6">
       <div>
@@ -9,7 +16,7 @@ export default function NewCoursePage() {
         </h1>
         <p className="text-gray-600">Fill out the form to create a new course</p>
       </div>
-      <CourseForm />
+      <CourseForm defaultWorld={world} />
     </div>
   );
 }

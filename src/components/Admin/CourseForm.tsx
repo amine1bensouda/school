@@ -20,9 +20,10 @@ interface CourseFormData {
 
 interface CourseFormProps {
   initialData?: CourseFormData;
+  defaultWorld?: 'quiz' | 'k12';
 }
 
-export default function CourseForm({ initialData }: CourseFormProps) {
+export default function CourseForm({ initialData, defaultWorld = 'quiz' }: CourseFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CourseFormData>({
@@ -30,7 +31,7 @@ export default function CourseForm({ initialData }: CourseFormProps) {
     slug: '',
     description: '',
     landingHtml: '',
-    world: 'quiz',
+    world: defaultWorld,
     metaTitle: '',
     metaDescription: '',
     status: 'draft',
@@ -166,7 +167,9 @@ export default function CourseForm({ initialData }: CourseFormProps) {
                 <option value="k12">K-12</option>
               </select>
               <p className="mt-1 text-xs text-gray-500">
-                Section on the public Exams page (/quiz)
+                {formData.world === 'k12'
+                  ? 'Shown on the public K-12 page (/k12)'
+                  : 'Shown on the public Exams page (/quiz)'}
               </p>
             </div>
             <div>
@@ -182,7 +185,7 @@ export default function CourseForm({ initialData }: CourseFormProps) {
                 <option value="published">✅ Published</option>
               </select>
               <p className="mt-1 text-xs text-gray-500">
-                Draft courses are not publicly visible
+                Draft courses are not publicly visible. Choose Published to show the course on the site.
               </p>
             </div>
           </div>

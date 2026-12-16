@@ -212,7 +212,7 @@ export default async function AdminCoursesPage({
               </Link>
             </div>
             <Link
-              href="/admin/courses/new"
+              href={worldFilter === 'k12' ? '/admin/courses/new?world=k12' : '/admin/courses/new'}
               className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all font-medium shadow-lg"
             >
               ➕ New Course
@@ -293,7 +293,7 @@ export default async function AdminCoursesPage({
                 : 'Start by creating your first course'}
             </p>
             <Link
-              href="/admin/courses/new"
+              href={worldFilter === 'k12' ? '/admin/courses/new?world=k12' : '/admin/courses/new'}
               className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all font-medium"
             >
               Create a course
