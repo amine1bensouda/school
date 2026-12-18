@@ -33,6 +33,7 @@ export async function PUT(request: NextRequest) {
       examsLandingHtml,
       examsMetaTitle,
       examsMetaDescription,
+      k12LandingHtml,
     } = body;
 
     const row = await prisma.siteSettings.upsert({
@@ -59,6 +60,10 @@ export async function PUT(request: NextRequest) {
           examsMetaDescription != null &&
           String(examsMetaDescription).trim() !== ''
             ? String(examsMetaDescription).trim()
+            : null,
+        k12LandingHtml:
+          k12LandingHtml != null && String(k12LandingHtml).trim() !== ''
+            ? String(k12LandingHtml)
             : null,
       },
       update: {
@@ -91,6 +96,12 @@ export async function PUT(request: NextRequest) {
             examsMetaDescription != null &&
             String(examsMetaDescription).trim() !== ''
               ? String(examsMetaDescription).trim()
+              : null,
+        }),
+        ...(k12LandingHtml !== undefined && {
+          k12LandingHtml:
+            k12LandingHtml != null && String(k12LandingHtml).trim() !== ''
+              ? String(k12LandingHtml)
               : null,
         }),
       },

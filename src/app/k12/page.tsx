@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Navigation from '@/components/Layout/Navigation';
 import K12GradeCard from '@/components/K12/K12GradeCard';
+import LessonDocumentView from '@/components/Lesson/LessonDocument';
 import { getPublishedCoursesSummary } from '@/lib/course-service';
 import { K12_GRADES, matchCourseToGrade } from '@/lib/k12-grades';
+import { prepareExplanationContent } from '@/lib/lesson-document';
+import { getK12PageSettings } from '@/lib/site-settings';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 import { excerptFromHtml } from '@/lib/utils';
 
@@ -21,6 +24,12 @@ export const metadata: Metadata = {
 };
 
 export default async function K12Page() {
+  const settings = await getK12PageSettings();
+  const customLanding = prepareExplanationContent(settings.k12LandingHtml || '');
+  if (customLanding && (customLanding.html.trim() || customLanding.css.trim())) {
+    return <LessonDocumentView html={customLanding.html} css={customLanding.css} />;
+  }
+
   let courses: Awaited<ReturnType<typeof getPublishedCoursesSummary>> = [];
   try {
     courses = (await getPublishedCoursesSummary()).filter((c) => c.world === 'k12');

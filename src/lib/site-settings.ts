@@ -12,6 +12,12 @@ export type ExamsPageSettings = {
   examsMetaDescription: string | null;
 };
 
+export type K12PageSettings = {
+  k12LandingHtml: string | null;
+};
+
+type SitePageSettings = ExamsPageSettings & K12PageSettings;
+
 const DEFAULT_EXAMS: ExamsPageSettings = {
   examsTitle: 'All Exams',
   examsSubtitle:
@@ -38,9 +44,10 @@ const getSiteSettingsCached = unstable_cache(
       examsLandingHtml: row.examsLandingHtml || null,
       examsMetaTitle: row.examsMetaTitle || null,
       examsMetaDescription: row.examsMetaDescription || null,
-    } satisfies ExamsPageSettings;
+      k12LandingHtml: row.k12LandingHtml || null,
+    } satisfies SitePageSettings;
   },
-  ['site-settings-default'],
+  ['site-settings-default-v2'],
   { revalidate: 300, tags: [SITE_SETTINGS_CACHE_TAG] }
 );
 
@@ -50,6 +57,16 @@ export async function getExamsPageSettings(): Promise<ExamsPageSettings> {
   } catch (error) {
     console.error('getExamsPageSettings:', error);
     return DEFAULT_EXAMS;
+  }
+}
+
+export async function getK12PageSettings(): Promise<K12PageSettings> {
+  try {
+    const settings = await getSiteSettingsCached();
+    return { k12LandingHtml: settings.k12LandingHtml || null };
+  } catch (error) {
+    console.error('getK12PageSettings:', error);
+    return { k12LandingHtml: null };
   }
 }
 

@@ -22,6 +22,7 @@ function AdminNavLinks() {
     { href: '/admin/blogs', label: 'Blogs', icon: '📰', match: 'prefix' as const },
     { href: '/admin/pages', label: 'Pages', icon: '📄', match: 'prefix' as const },
     { href: '/admin/exams-page', label: 'Exams page', icon: '🎯', match: 'exact' as const },
+    { href: '/admin/k12-page', label: 'K-12 page', icon: '🏫', match: 'exact' as const },
   ];
 
   const isActive = (item: (typeof navItems)[number]) => {
