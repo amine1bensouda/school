@@ -1108,11 +1108,11 @@ const lessonsByCourse: Record<string, CourseLesson[]> = {
 
 /** Slugs publics des cours, pour les liens du menu et de la page Lesson. */
 const publishedCourseSlugs: { key: string; slug: string; shortName: string }[] = [
-  { key: 'psat-8-9-math', slug: 'PSAT-8-9-Math-Qbank', shortName: 'PSAT 8/9' },
+  { key: 'psat-8-9-math', slug: 'PSAT-8-9-Math-course', shortName: 'PSAT 8/9' },
   { key: 'sat-math', slug: 'SAT-Math-Qbank', shortName: 'SAT' },
   { key: 'act-math', slug: 'ACT-Math-Qbank', shortName: 'ACT' },
-  { key: 'psat-nmsqt', slug: 'PSAT-NMSQT-QBank', shortName: 'PSAT/NMSQT' },
-  { key: 'ap-calculus-ab', slug: 'AP-Calculus-AB-QBank', shortName: 'AP Calculus AB' },
+  { key: 'psat-nmsqt', slug: 'PSAT-NMSQT-Course', shortName: 'PSAT/NMSQT' },
+  { key: 'ap-calculus-ab', slug: 'AP-Calculus-AB-course', shortName: 'AP Calculus AB' },
   { key: 'ap-calculus-bc', slug: 'AP-Calculus-BC-QBank', shortName: 'AP Calculus BC' },
   { key: 'ap-precalculus', slug: 'AP-Precalculus-QBank', shortName: 'AP Precalculus' },
 ];

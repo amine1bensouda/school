@@ -256,11 +256,12 @@ export const courseGuides: Record<string, CourseGuide> = {
   },
 };
 
-/** Clé éditoriale partagée par les guides et les leçons, indépendante du suffixe QBank. */
+/** Clé éditoriale partagée par les guides et les leçons, indépendante du suffixe QBank ou Course. */
 export function courseGuideKey(slug: string): string {
   return slug
+    .trim()
     .toLowerCase()
-    .replace(/[-_](qbank|question[-_]bank)$/, '')
+    .replace(/[-_](qbank|question[-_]bank|course)$/, '')
     .replace(/_/g, '-');
 }
 

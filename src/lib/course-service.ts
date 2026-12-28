@@ -1,7 +1,103 @@
 import { prisma } from './db';
 import { getAllPublishedCoursesData, getCourses, getPublishedCoursesSummaryData } from './cache';
+import { courseGuideKey } from './course-guides';
 import { INDEXABLE_QUIZ_WHERE } from './quiz-filters';
 import { convertPrismaQuizToQuiz } from './quiz-service';
+
+const COURSE_PAGE_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  description: true,
+  landingHtml: true,
+  metaTitle: true,
+  metaDescription: true,
+  createdAt: true,
+  updatedAt: true,
+  modules: {
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      description: true,
+      order: true,
+      quizzes: {
+        where: INDEXABLE_QUIZ_WHERE,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          description: true,
+          excerpt: true,
+          duration: true,
+          difficulty: true,
+          passingGrade: true,
+          randomizeOrder: true,
+          maxQuestions: true,
+          featuredImage: true,
+          featuredImageUrl: true,
+          createdAt: true,
+          updatedAt: true,
+          _count: {
+            select: {
+              questions: true,
+            },
+          },
+        },
+        orderBy: [{ order: 'asc' as const }, { title: 'asc' as const }],
+      },
+      lessons: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          order: true,
+          videoPlaybackSeconds: true,
+          allowPreview: true,
+        },
+        orderBy: {
+          order: 'asc' as const,
+        },
+      },
+      _count: {
+        select: {
+          quizzes: true,
+          lessons: true,
+        },
+      },
+    },
+    orderBy: {
+      order: 'asc' as const,
+    },
+  },
+};
+
+/** Ancien slug (QBank) vers le slug publié, quand le cours a été renommé. */
+async function resolvePublishedCourseSlug(slug: string): Promise<string | null> {
+  let requested = slug.trim();
+  try {
+    requested = decodeURIComponent(requested).trim();
+  } catch {
+    // Le slug est déjà lisible.
+  }
+  if (!requested) return null;
+
+  const exact = await prisma.course.findFirst({
+    where: { slug: requested, status: 'published' },
+    select: { slug: true },
+  });
+  if (exact) return exact.slug;
+
+  const stem = courseGuideKey(requested);
+  if (!stem) return null;
+
+  const published = await prisma.course.findMany({
+    where: { status: 'published' },
+    select: { slug: true },
+  });
+  const matches = published.filter((course) => courseGuideKey(course.slug) === stem);
+  return matches.length === 1 ? matches[0].slug : null;
+}
 
 /**
  * Service pour gérer les cours avec Prisma
@@ -39,78 +135,17 @@ export async function getPublishedCoursesSummary() {
  */
 export async function getCourseBySlug(slug: string) {
   try {
+    const resolvedSlug = await resolvePublishedCourseSlug(slug);
+    if (!resolvedSlug) {
+      return null;
+    }
+
     const course = await prisma.course.findFirst({
       where: {
-        slug,
+        slug: resolvedSlug,
         status: 'published',
       },
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        description: true,
-        landingHtml: true,
-        metaTitle: true,
-        metaDescription: true,
-        createdAt: true,
-        updatedAt: true,
-        modules: {
-          select: {
-            id: true,
-            title: true,
-            slug: true,
-            description: true,
-            order: true,
-            quizzes: {
-              where: INDEXABLE_QUIZ_WHERE,
-              select: {
-                id: true,
-                slug: true,
-                title: true,
-                description: true,
-                excerpt: true,
-                duration: true,
-                difficulty: true,
-                passingGrade: true,
-                randomizeOrder: true,
-                maxQuestions: true,
-                featuredImage: true,
-                featuredImageUrl: true,
-                createdAt: true,
-                updatedAt: true,
-                _count: {
-                  select: {
-                    questions: true,
-                  },
-                },
-              },
-              orderBy: [{ order: 'asc' }, { title: 'asc' }],
-            },
-            lessons: {
-              select: {
-                id: true,
-                title: true,
-                slug: true,
-                order: true,
-                videoPlaybackSeconds: true,
-                allowPreview: true,
-              },
-              orderBy: {
-                order: 'asc',
-              },
-            },
-            _count: {
-              select: {
-                quizzes: true,
-                lessons: true,
-              },
-            },
-          },
-          orderBy: {
-            order: 'asc',
-          },
-        },
-      },
+      select: COURSE_PAGE_SELECT,
     });
 
     if (!course) {
