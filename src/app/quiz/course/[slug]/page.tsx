@@ -4,7 +4,7 @@ import CourseSchema from '@/components/SEO/CourseSchema';
 import CourseLanding from '@/components/Course/CourseLanding';
 import LessonDocumentView from '@/components/Lesson/LessonDocument';
 import { getCourseBySlug, getPublishedCoursesSummary } from '@/lib/course-service';
-import { getCourseGuide } from '@/lib/course-guides';
+import { courseGuideKey, getCourseGuide } from '@/lib/course-guides';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 import { lessonDisplayTitle, stripHtml } from '@/lib/utils';
 import { prepareExplanationContent } from '@/lib/lesson-document';
@@ -14,6 +14,27 @@ export const revalidate = 300;
 
 interface PageProps {
   params: Promise<{ slug: string }> | { slug: string };
+}
+
+/** Le bouton Start des pages HTML pointe encore vers l'ancien slug QBank. */
+function rewriteLandingCourseLinks(html: string, courseSlug: string): string {
+  const stem = courseGuideKey(courseSlug);
+  const coursePath = `/quiz/course/${encodeURIComponent(courseSlug)}`;
+
+  return html.replace(
+    /\/quiz\/course\/([^"'/?#\s]+)(\/practice|\/lesson\/[^"'/?#\s]+)?/gi,
+    (full, rawSlug: string, rest: string | undefined) => {
+      let linkedSlug = rawSlug;
+      try {
+        linkedSlug = decodeURIComponent(rawSlug);
+      } catch {
+        // Le slug est déjà lisible.
+      }
+      if (courseGuideKey(linkedSlug) !== stem) return full;
+      if (!rest) return `${coursePath}/practice`;
+      return `${coursePath}${rest}`;
+    }
+  );
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -68,7 +89,7 @@ export default async function CoursePage({ params }: PageProps) {
   }
 
   if (slug !== course.slug) {
-    permanentRedirect(`/quiz/course/${encodeURIComponent(course.slug)}`);
+    permanentRedirect(`/quiz/course/${encodeURIComponent(course.slug)}/practice`);
   }
 
   const customLanding = prepareExplanationContent(course.landingHtml || '');
@@ -82,7 +103,10 @@ export default async function CoursePage({ params }: PageProps) {
           moduleCount={course.modules.length}
           totalQuizzes={course.modules.reduce((sum, module) => sum + module.quizzes.length, 0)}
         />
-        <LessonDocumentView html={customLanding.html} css={customLanding.css} />
+        <LessonDocumentView
+          html={rewriteLandingCourseLinks(customLanding.html, course.slug)}
+          css={customLanding.css}
+        />
       </>
     );
   }
