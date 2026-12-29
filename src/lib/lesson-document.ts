@@ -76,6 +76,53 @@ function cleanLessonHtml(html: string): string {
 }
 
 /**
+ * Les leçons collées pointent vers un PDF voisin ("g2-…-worksheets.pdf") qui
+ * n'existe pas sur le site. On vise le PDF de la leçon, sinon on retire le lien.
+ */
+export function rewriteWorksheetLinks(html: string, pdfUrl?: string | null): string {
+  return html.replace(
+    /<a\b([^>]*?)\shref\s*=\s*(["'])(?![a-z][a-z0-9+.-]*:|\/|#)[^"']*\.pdf\2([^>]*)>([\s\S]*?)<\/a\s*>/gi,
+    (_match, before: string, _quote: string, after: string, label: string) => {
+      if (!pdfUrl) return '';
+      const attrs = `${before}${after}`.replace(/\s(?:target|rel|download)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/gi, '');
+      const href = pdfUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      return `<a${attrs} href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    }
+  );
+}
+
+/** Relie la leçon isolée à la page : hauteur du cadre et défilement. */
+const FRAME_BRIDGE = `(function(){
+function post(m){m.source='lesson-frame';parent.postMessage(m,'*')}
+function size(){post({type:'height',height:Math.ceil(document.body.getBoundingClientRect().height)})}
+function go(el){post({type:'scroll',top:el.getBoundingClientRect().top+window.scrollY})}
+Element.prototype.scrollIntoView=function(){go(this)};
+document.addEventListener('click',function(e){
+var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;
+e.preventDefault();var el=document.getElementById(a.getAttribute('href').slice(1));if(el)go(el)},true);
+if(window.ResizeObserver)new ResizeObserver(size).observe(document.body);
+window.addEventListener('load',size);size();
+})();`;
+
+/**
+ * Document complet d'une leçon qui contient des scripts, à servir UNIQUEMENT
+ * dans un cadre isolé (voir la route /quiz/lesson/[id]/interactive).
+ * Retourne null si la leçon n'a pas de script.
+ */
+export function prepareInteractiveLesson(content: string, pdfUrl?: string | null): string | null {
+  if (!content) return null;
+  const source = unwrapEditorDocument(content).trim();
+  const isDocument = /^<!DOCTYPE/i.test(source) || /^<html[\s>]/i.test(source);
+  const end = source.search(/<\/body\s*>(?![\s\S]*<\/body\s*>)/i);
+  if (!isDocument || end === -1 || !/<script\b[^>]*>[\s\S]*?\S[\s\S]*?<\/script\s*>/i.test(source)) return null;
+
+  const withBridge = `${source.slice(0, end)}<script>${FRAME_BRIDGE}</script>${source.slice(end)}`;
+  const withLinks = rewriteWorksheetLinks(withBridge, pdfUrl);
+  // Les liens de la leçon s'ouvrent dans la page, pas dans le cadre.
+  return withLinks.replace(/<head\b[^>]*>/i, (head) => `${head}<base target="_top">`);
+}
+
+/**
  * Décode le HTML éventuellement échappé par l'éditeur rich-text,
  * puis extrait CSS + corps (document complet ou fragment avec <style>).
  * Retourne null si le contenu est vide après nettoyage.

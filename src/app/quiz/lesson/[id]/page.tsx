@@ -7,7 +7,7 @@ import BackgroundPattern from '@/components/Layout/BackgroundPattern';
 import SafeHtmlRenderer from '@/components/Common/SafeHtmlRenderer';
 import LessonDocumentView from '@/components/Lesson/LessonDocument';
 import { getLessonByIdOrSlug } from '@/lib/lesson-service';
-import { prepareLessonDocument } from '@/lib/lesson-document';
+import { prepareInteractiveLesson, prepareLessonDocument, rewriteWorksheetLinks } from '@/lib/lesson-document';
 import { youtubeEmbedUrl } from '@/lib/youtube';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 import { resolveSeoDescription, resolveSeoTitle } from '@/lib/seo-meta';
@@ -94,6 +94,9 @@ export default async function LessonPage({ params }: PageProps) {
 
   const courseSlug = lesson.module?.course.slug;
   const document = prepareLessonDocument(lesson.content);
+  const interactiveSrc = document && prepareInteractiveLesson(lesson.content)
+    ? `/quiz/lesson/${encodeURIComponent(lesson.slug)}/interactive`
+    : undefined;
   const youtubeSrc = lesson.videoUrl
     ? youtubeEmbedUrl(lesson.videoUrl, lesson.videoPlaybackSeconds)
     : null;
@@ -181,7 +184,12 @@ export default async function LessonPage({ params }: PageProps) {
             )}
 
             {document ? (
-              <LessonDocumentView html={document.html} css={document.css} />
+              <LessonDocumentView
+                html={rewriteWorksheetLinks(document.html, lesson.pdfUrl)}
+                css={document.css}
+                interactiveSrc={interactiveSrc}
+                title={lesson.title}
+              />
             ) : lesson.content ? (
               <div className="prose prose-gray max-w-none">
                 <SafeHtmlRenderer html={lesson.content} renderMath />

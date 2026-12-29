@@ -1,0 +1,16 @@
+{
+  "title": "Grade 2: 2D shapes",
+  "courseSlug": "grade-2-math",
+  "lessons": [
+    {
+      "file": "2d-shapes.html",
+      "module": "Shapes, Area & Fractions",
+      "title": "2D Shapes: Sides and Vertices",
+      "slug": "grade-2-2d-shapes",
+      "order": 1,
+      "metaTitle": "2D Shapes for 2nd Grade: Sides, Vertices & Free Worksheet",
+      "metaDescription": "Teach 2D shapes for 2nd grade: a sides and vertices chart, picture examples, 12 practice questions with hints, and a free printable worksheet with answers.",
+      "pdfUrl": "/worksheets/2d-shapes-worksheet-grade-2.pdf"
+    }
+  ]
+}

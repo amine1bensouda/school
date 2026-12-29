@@ -3,6 +3,12 @@ const nextConfig = {
   // IMPORTANT: Ne pas utiliser output: 'export' car nous avons des API Routes
   // (authentification, admin, quiz attempts, etc.)
   reactStrictMode: true,
+  // Les packs de leçons sont lus sur disque par l'import admin.
+  experimental: {
+    outputFileTracingIncludes: {
+      '/api/admin/lessons/import': ['./content/lessons/**/*'],
+    },
+  },
   // Vercel : éviter les timeouts si beaucoup de routes touchent la DB au build
   staticPageGenerationTimeout: 180,
   images: {

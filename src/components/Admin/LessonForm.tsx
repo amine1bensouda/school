@@ -51,6 +51,7 @@ export default function LessonForm({ initialData, defaultModuleId, hideModuleFie
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [slugEdited, setSlugEdited] = useState(false);
   const [formData, setFormData] = useState<LessonFormData>({
     title: '',
     slug: '',
@@ -82,7 +83,7 @@ export default function LessonForm({ initialData, defaultModuleId, hideModuleFie
     setFormData((prev) => ({
       ...prev,
       title,
-      slug: prev.id ? prev.slug : generateSlug(title),
+      slug: prev.id || slugEdited ? prev.slug : generateSlug(title),
     }));
   };
 
@@ -189,7 +190,10 @@ export default function LessonForm({ initialData, defaultModuleId, hideModuleFie
             <input
               type="text"
               value={formData.slug}
-              onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
+              onChange={(e) => {
+                setSlugEdited(e.target.value !== '');
+                setFormData((prev) => ({ ...prev, slug: e.target.value }));
+              }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               placeholder="auto from name if empty"
             />

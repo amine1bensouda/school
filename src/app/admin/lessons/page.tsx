@@ -40,12 +40,20 @@ export default async function AdminLessonsPage({
             {searchParams.moduleId && ' in this module'}
           </p>
         </div>
-        <Link
-          href={searchParams.moduleId ? `/admin/lessons/new?moduleId=${searchParams.moduleId}` : '/admin/lessons/new'}
-          className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 font-medium shadow-lg"
-        >
-          ➕ New Lesson
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/lessons/import"
+            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+          >
+            Import lessons
+          </Link>
+          <Link
+            href={searchParams.moduleId ? `/admin/lessons/new?moduleId=${searchParams.moduleId}` : '/admin/lessons/new'}
+            className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 font-medium shadow-lg"
+          >
+            ➕ New Lesson
+          </Link>
+        </div>
       </div>
 
       {modules.length > 0 && (
