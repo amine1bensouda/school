@@ -64,8 +64,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       course.metaDescription,
       guide?.summary,
       course.description,
-      `${stripHtml(course.title)} practice on ${SITE_NAME}.`
-    ) || `${stripHtml(course.title)} practice on ${SITE_NAME}.`;
+      courseHasQuizzes
+        ? `Free ${courseName} practice: topic quizzes, timed mini exams and full practice tests. Study online and check your answers as you go.`
+        : `Free ${courseName} lessons with pictures, practice questions and printable worksheets. Clear, short lessons for kids, parents and teachers.`
+    ) || `${courseName} practice on ${SITE_NAME}.`;
   const canonical = `/quiz/course/${encodeURIComponent(course.slug)}`;
 
   return {
