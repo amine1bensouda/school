@@ -1,0 +1,126 @@
+{
+  "title": "Grade 3: multiplication, division, fractions and area",
+  "courseSlug": "grade-3-math",
+  "lessons": [
+    {
+      "file": "times-tables-grade-3.html",
+      "module": "Multiplication",
+      "title": "Times Tables: Tricks to Learn Facts to 10",
+      "slug": "times-tables-grade-3",
+      "order": 2,
+      "metaTitle": "Times Tables for 3rd Grade: Tricks, Chart & Practice",
+      "metaDescription": "Learn multiplication facts to 10 the easy way: tricks for each times table, a full chart, practice questions with answers, and a free printable worksheet.",
+      "pdfUrl": "/worksheets/times-tables-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "properties-of-multiplication-grade-3.html",
+      "module": "Multiplication",
+      "title": "Properties of Multiplication: Turn, Group & Break Apart",
+      "slug": "properties-of-multiplication-grade-3",
+      "order": 3,
+      "metaTitle": "Properties of Multiplication for 3rd Grade (Easy Examples)",
+      "metaDescription": "Commutative, associative and distributive properties of multiplication explained with pictures for 3rd grade. Includes practice questions and a free worksheet.",
+      "pdfUrl": "/worksheets/properties-of-multiplication-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "multiply-by-multiples-of-10-grade-3.html",
+      "module": "Multiplication",
+      "title": "Multiply by Multiples of 10",
+      "slug": "multiply-by-multiples-of-10-grade-3",
+      "order": 4,
+      "metaTitle": "Multiplying by Multiples of 10: 3rd Grade Lesson",
+      "metaDescription": "Learn to multiply by 20, 30, 40 and more using place value, not just adding zeros. 3rd grade lesson with examples, practice and a printable worksheet.",
+      "pdfUrl": "/worksheets/multiply-by-multiples-of-10-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "what-is-division-equal-sharing-grade-3.html",
+      "module": "Division",
+      "title": "What Is Division? Equal Sharing and Equal Groups",
+      "slug": "what-is-division-equal-sharing-grade-3",
+      "order": 1,
+      "metaTitle": "What Is Division? 3rd Grade Lesson With Pictures",
+      "metaDescription": "Division for 3rd grade made simple: share equally or make equal groups, with pictures, worked examples, practice questions and a free printable worksheet.",
+      "pdfUrl": "/worksheets/what-is-division-equal-sharing-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "division-facts-fact-families-grade-3.html",
+      "module": "Division",
+      "title": "Division Facts and Fact Families",
+      "slug": "division-facts-fact-families-grade-3",
+      "order": 2,
+      "metaTitle": "Division Facts & Fact Families: 3rd Grade Practice",
+      "metaDescription": "Use multiplication to solve division facts. 3rd grade lesson on fact families with examples, practice questions with answers and a printable worksheet.",
+      "pdfUrl": "/worksheets/division-facts-fact-families-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "what-is-a-fraction-grade-3.html",
+      "module": "Fractions",
+      "title": "What Is a Fraction? Naming Parts of a Whole",
+      "slug": "what-is-a-fraction-grade-3",
+      "order": 1,
+      "metaTitle": "What Is a Fraction? 3rd Grade Lesson With Pictures",
+      "metaDescription": "Fractions for 3rd grade: what the top and bottom numbers mean, equal parts, unit fractions, picture examples, practice questions and a free worksheet.",
+      "pdfUrl": "/worksheets/what-is-a-fraction-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "fractions-on-a-number-line-grade-3.html",
+      "module": "Fractions",
+      "title": "Fractions on a Number Line",
+      "slug": "fractions-on-a-number-line-grade-3",
+      "order": 2,
+      "metaTitle": "Fractions on a Number Line: 3rd Grade Lesson & Practice",
+      "metaDescription": "Learn to place and read fractions on a number line in 3 steps, including fractions greater than 1. 3rd grade examples, practice and a free worksheet.",
+      "pdfUrl": "/worksheets/fractions-on-a-number-line-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "equivalent-fractions-grade-3.html",
+      "module": "Fractions",
+      "title": "Equivalent Fractions",
+      "slug": "equivalent-fractions-grade-3",
+      "order": 3,
+      "metaTitle": "Equivalent Fractions for 3rd Grade: Pictures & Practice",
+      "metaDescription": "See why 1/2 equals 2/4 with fraction bars. 3rd grade equivalent fractions lesson with a chart, practice questions with answers and a free worksheet.",
+      "pdfUrl": "/worksheets/equivalent-fractions-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "comparing-fractions-grade-3.html",
+      "module": "Fractions",
+      "title": "Comparing Fractions",
+      "slug": "comparing-fractions-grade-3",
+      "order": 4,
+      "metaTitle": "Comparing Fractions for 3rd Grade: 2 Easy Rules",
+      "metaDescription": "Two easy rules for comparing fractions in 3rd grade: same denominator and same numerator. Includes fraction bars, practice and a free printable worksheet.",
+      "pdfUrl": "/worksheets/comparing-fractions-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "what-is-area-counting-squares-grade-3.html",
+      "module": "Area & Perimeter",
+      "title": "What Is Area? Counting Unit Squares",
+      "slug": "what-is-area-counting-squares-grade-3",
+      "order": 1,
+      "metaTitle": "What Is Area? 3rd Grade Lesson: Counting Squares",
+      "metaDescription": "Area for 3rd grade: cover a shape with unit squares and count them. Clear rules, picture examples, practice questions and a free printable worksheet.",
+      "pdfUrl": "/worksheets/what-is-area-counting-squares-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "area-of-a-rectangle-grade-3.html",
+      "module": "Area & Perimeter",
+      "title": "Area of a Rectangle: Multiply the Sides",
+      "slug": "area-of-a-rectangle-grade-3",
+      "order": 2,
+      "metaTitle": "Area of a Rectangle: 3rd Grade Lesson & Worksheet",
+      "metaDescription": "Find the area of a rectangle by multiplying length and width. 3rd grade lesson with L-shapes, missing sides, practice questions and a free worksheet.",
+      "pdfUrl": "/worksheets/area-of-a-rectangle-grade-3-worksheet.pdf"
+    },
+    {
+      "file": "perimeter-grade-3.html",
+      "module": "Area & Perimeter",
+      "title": "Perimeter: The Distance Around a Shape",
+      "slug": "perimeter-grade-3",
+      "order": 3,
+      "metaTitle": "Perimeter for 3rd Grade: Lesson, Examples & Practice",
+      "metaDescription": "Learn to find perimeter by adding all the sides, find a missing side, and tell perimeter from area. 3rd grade practice with answers and a free worksheet.",
+      "pdfUrl": "/worksheets/perimeter-grade-3-worksheet.pdf"
+    }
+  ]
+}

@@ -70,6 +70,19 @@ export async function listLessonPacks(): Promise<LessonPack[]> {
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
+/**
+ * Même format qu'une leçon collée dans l'éditeur (texte échappé, un <p> par
+ * ligne) : sans ça, l'éditeur supprimerait la mise en page à la première
+ * modification.
+ */
+export function toEditorContent(html: string): string {
+  return html
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => `<p>${line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .join('');
+}
+
 export async function readPackLesson(pack: LessonPack, lesson: PackLesson): Promise<string> {
   const html = await readFile(path.join(PACKS_DIR, pack.id, lesson.file), 'utf8');
   if (!html.trim()) throw new Error(`Pack "${pack.id}": ${lesson.file} is empty`);

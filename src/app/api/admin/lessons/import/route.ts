@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { invalidateLessonsCache } from '@/lib/lesson-service';
-import { getLessonPack, listLessonPacks, planImport, readPackLesson } from '@/lib/lesson-packs';
+import { getLessonPack, listLessonPacks, planImport, readPackLesson, toEditorContent } from '@/lib/lesson-packs';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
             moduleId,
             title: lesson.title,
             slug: lesson.slug,
-            content,
+            content: toEditorContent(content),
             order: lesson.order,
             pdfUrl: lesson.pdfUrl || null,
             metaTitle: lesson.metaTitle || null,

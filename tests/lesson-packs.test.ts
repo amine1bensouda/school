@@ -1,14 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
 import { prepareInteractiveLesson, prepareLessonDocument, rewriteWorksheetLinks } from '../src/lib/lesson-document';
-import { getLessonPack, listLessonPacks, parsePack, planImport, readPackLesson } from '../src/lib/lesson-packs';
+import { getLessonPack, listLessonPacks, parsePack, planImport, readPackLesson, toEditorContent } from '../src/lib/lesson-packs';
 
-/** Reproduit l'échappement de l'éditeur : une ligne par paragraphe. */
-const asEditor = (html: string) =>
-  html
-    .split('\n')
-    .map((line) => `<p>${line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
-    .join('');
+const asEditor = toEditorContent;
 
 const DOC = [
   '<!DOCTYPE html>',
@@ -75,6 +71,14 @@ test('every bundled pack is valid and its lessons are readable', async () => {
   const packs = await listLessonPacks();
   assert.ok(packs.length > 0);
   for (const pack of packs) {
-    for (const lesson of pack.lessons) assert.ok((await readPackLesson(pack, lesson)).includes('<h1'));
+    for (const lesson of pack.lessons) {
+      const html = await readPackLesson(pack, lesson);
+      const stored = prepareLessonDocument(toEditorContent(html));
+      assert.ok(stored, lesson.slug);
+      // Le passage par le format de l'éditeur ne doit rien changer.
+      const squash = (value: string) => value.replace(/\s+/g, '');
+      assert.equal(squash(stored.html), squash(prepareLessonDocument(html)!.html), lesson.slug);
+      if (lesson.pdfUrl) await access(`public${lesson.pdfUrl}`);
+    }
   }
 });
