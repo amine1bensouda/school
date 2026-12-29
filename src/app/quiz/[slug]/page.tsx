@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { getQuizBySlug } from '@/lib/wordpress';
+import type { Quiz } from '@/lib/types';
 import QuizPlayer from '@/components/Quiz/QuizPlayer';
 import LessonDocumentView from '@/components/Lesson/LessonDocument';
 import QuizSchema from '@/components/SEO/QuizSchema';
@@ -13,6 +15,8 @@ import { prepareExplanationContent } from '@/lib/lesson-document';
 import { buildQuizIntro, buildQuizQuestionSummary } from '@/lib/seo-content';
 import { ensureQuizAbout, quizQuestionStems } from '@/lib/quiz-ai-about';
 import { resolveSeoDescription, resolveSeoTitle, buildQuizPublicTitle } from '@/lib/seo-meta';
+import { seoCourseName, seoForQuiz, topicPath } from '@/lib/quiz-seo';
+import { getPublishedCoursesSummary } from '@/lib/course-service';
 import DisplayAd from '@/components/Ads/DisplayAd';
 
 export const revalidate = 3600; // Revalider toutes les heures
@@ -26,6 +30,23 @@ interface PageProps {
 // Toujours [] pour éviter des centaines de pages au build → épuisement du pool PostgreSQL (Hostinger/Supabase)
 export async function generateStaticParams() {
   return [];
+}
+
+/** Page du module dans son cours, pour le fil d'Ariane. */
+async function findQuizTopic(quiz: Quiz) {
+  const source = quiz.course;
+  if (!source?.slug) return null;
+  const courses = await getPublishedCoursesSummary();
+  const topic = courses
+    .find((course) => course.slug === source.slug)
+    ?.topics.find((item) => item.moduleId === source.moduleId);
+  if (!topic) return null;
+  return {
+    courseName: seoCourseName(source.title, source.slug),
+    courseHref: `/quiz/course/${encodeURIComponent(source.slug)}`,
+    moduleTitle: stripHtml(source.moduleTitle),
+    href: topicPath(source.slug, topic.slug),
+  };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -56,16 +77,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     slug: quiz.slug || params.slug,
   });
   const fallbackDescription = stripHtml(quiz.excerpt?.rendered || quiz.content.rendered);
-  const seoTitle = resolveSeoTitle(quiz.metaTitle, title);
-  const questionSummary = await ensureQuizAbout(
-    quiz.prismaId || '',
-    title,
-    quizQuestionStems(quiz.acf?.questions),
-    quiz.aiAbout || '',
-    quiz.aiAboutHash || ''
-  );
+  const generated = seoForQuiz(quiz);
+  const seoTitle = resolveSeoTitle(quiz.metaTitle, generated?.title || title);
+  const questionSummary = generated
+    ? ''
+    : await ensureQuizAbout(
+        quiz.prismaId || '',
+        title,
+        quizQuestionStems(quiz.acf?.questions),
+        quiz.aiAbout || '',
+        quiz.aiAboutHash || ''
+      );
   const seoDescription = resolveSeoDescription(
     quiz.metaDescription,
+    generated?.description,
     fallbackDescription,
     questionSummary,
     buildQuizIntro({
@@ -141,6 +166,8 @@ export default async function QuizPage({ params }: PageProps) {
     category: quiz.acf?.categorie,
     slug: canonicalSlug,
   });
+  const heading = seoForQuiz(quiz)?.heading || title;
+  const topic = await findQuizTopic(quiz);
   const difficulty = quiz.acf?.niveau_difficulte;
   const duration = quiz.acf?.duree_estimee;
   const questionCount = quiz.acf?.nombre_questions || 0;
@@ -183,8 +210,13 @@ export default async function QuizPage({ params }: PageProps) {
 
   const breadcrumbItems = [
     { name: 'Home', url: SITE_URL },
-    { name: 'Quizzes', url: `${SITE_URL}/quiz` },
-    { name: title, url: `${SITE_URL}/quiz/${encodeURIComponent(canonicalSlug)}` },
+    ...(topic
+      ? [
+          { name: topic.courseName, url: `${SITE_URL}${topic.courseHref}` },
+          { name: topic.moduleTitle, url: `${SITE_URL}${topic.href}` },
+        ]
+      : [{ name: 'Quizzes', url: `${SITE_URL}/quiz` }]),
+    { name: heading, url: `${SITE_URL}/quiz/${encodeURIComponent(canonicalSlug)}` },
   ];
 
   return (
@@ -194,6 +226,13 @@ export default async function QuizPage({ params }: PageProps) {
 
       <div className="bg-gradient-to-b from-white via-gray-50 to-white">
         <div className="container mx-auto px-4 py-8 md:py-12">
+          {topic && (
+            <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-600">
+              <Link href={topic.courseHref} className="hover:text-indigo-700">{topic.courseName}</Link>
+              <span className="mx-1.5" aria-hidden>/</span>
+              <Link href={topic.href} className="hover:text-indigo-700">{topic.moduleTitle}</Link>
+            </nav>
+          )}
           {/* En-tête du quiz moderne */}
           <div className="mb-12">
             {quiz.featured_media_url && (
@@ -209,7 +248,7 @@ export default async function QuizPage({ params }: PageProps) {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                 <div className="absolute bottom-6 left-6 right-6">
                   <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2 drop-shadow-lg">
-                    {title}
+                    {heading}
                   </h1>
                 </div>
               </div>
@@ -218,7 +257,7 @@ export default async function QuizPage({ params }: PageProps) {
             {!quiz.featured_media_url && (
               <div className="mb-8">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
-                  {title}
+                  {heading}
                 </h1>
               </div>
             )}

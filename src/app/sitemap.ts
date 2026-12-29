@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/constants';
 import { getPublishedCoursesSummaryData, getAllPublishedPagesData, getPublishedQuizListData } from '@/lib/cache';
+import { topicPath } from '@/lib/quiz-seo';
 import { getAllBlogPostsFromDB } from '@/lib/blog-data';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -106,13 +107,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const courses = await safeSection('courses', () => getPublishedCoursesSummaryData(), []);
-  const publishedCourses = courses.filter((course) => course.totalQuizzes > 0);
+  const publishedCourses = courses.filter(
+    (course) => course.totalQuizzes > 0 || course.lessons.length > 0
+  );
   const coursePages: MetadataRoute.Sitemap = publishedCourses.map((course) => ({
     url: `${baseUrl}/quiz/course/${encodeURIComponent(course.slug)}`,
     lastModified: currentDate,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }));
+
+  const topicPages: MetadataRoute.Sitemap = courses.flatMap((course) =>
+    course.topics.map((topic) => ({
+      url: `${baseUrl}${topicPath(course.slug, topic.slug)}`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }))
+  );
 
   const seenLessonSlugs = new Set<string>();
   const lessonPages: MetadataRoute.Sitemap = courses.flatMap((course) =>
@@ -161,6 +173,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...coursePages,
+    ...topicPages,
     ...quizPages,
     ...lessonPages,
     ...blogPages,

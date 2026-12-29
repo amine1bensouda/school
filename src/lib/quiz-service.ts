@@ -501,6 +501,14 @@ export function convertPrismaQuizToQuiz(prismaQuiz: any): Quiz {
     aiAbout: prismaQuiz.aiAbout || null,
     aiAboutHash: prismaQuiz.aiAboutHash || null,
     metaTitle: prismaQuiz.metaTitle || null,
+    course: prismaQuiz.module?.course?.title
+      ? {
+          title: prismaQuiz.module.course.title,
+          slug: prismaQuiz.module.course.slug || '',
+          moduleId: prismaQuiz.module.id || '',
+          moduleTitle: prismaQuiz.module.title || '',
+        }
+      : null,
     metaDescription: prismaQuiz.metaDescription || null,
     featured_media: 0,
     featured_media_url: prismaQuiz.featuredImageUrl || prismaQuiz.featuredImage || undefined,

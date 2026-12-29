@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import TopicLinks from '@/components/Course/TopicLinks';
+import { seoCourseName } from '@/lib/quiz-seo';
 import { notFound, permanentRedirect } from 'next/navigation';
 import CourseSchema from '@/components/SEO/CourseSchema';
 import CourseLanding from '@/components/Course/CourseLanding';
@@ -49,9 +51,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const guide = getCourseGuide(course.slug);
+  const courseName = seoCourseName(course.title, course.slug);
+  const courseHasQuizzes = course.modules.some((module) => module.quizzes.length > 0);
   const title = resolveSeoTitle(
     course.metaTitle,
-    `Free ${guide?.name ?? stripHtml(course.title)} Practice`
+    courseHasQuizzes
+      ? `Free ${courseName} Practice Questions & Tests`
+      : `Free ${courseName} Lessons & Worksheets`
   );
   const description =
     resolveSeoDescription(
@@ -107,6 +113,7 @@ export default async function CoursePage({ params }: PageProps) {
           html={rewriteLandingCourseLinks(customLanding.html, course.slug)}
           css={customLanding.css}
         />
+        <TopicLinks courseTitle={course.title} courseSlug={course.slug} modules={course.modules} />
       </>
     );
   }
@@ -165,6 +172,7 @@ export default async function CoursePage({ params }: PageProps) {
         related={related}
         stats={stats}
       />
+      <TopicLinks courseTitle={course.title} courseSlug={course.slug} modules={course.modules} />
     </>
   );
 }

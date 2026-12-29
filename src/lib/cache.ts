@@ -1,3 +1,4 @@
+import { moduleTopicSlugs } from './quiz-seo';
 import { revalidateTag, unstable_cache } from 'next/cache';
 import { prisma } from './db';
 import { INDEXABLE_QUIZ_WHERE } from './quiz-filters';
@@ -106,6 +107,8 @@ export const getPublishedCoursesSummaryData = unstable_cache(
         modules: {
           orderBy: { order: 'asc' },
           select: {
+            id: true,
+            title: true,
             quizzes: {
               where: INDEXABLE_QUIZ_WHERE,
               select: { id: true },
@@ -139,9 +142,13 @@ export const getPublishedCoursesSummaryData = unstable_cache(
         0
       ),
       lessons: course.modules.flatMap((module) => module.lessons),
+      topics: moduleTopicSlugs(course.modules).flatMap((slug, index) => {
+        const { id, quizzes, lessons } = course.modules[index];
+        return quizzes.length + lessons.length > 0 ? [{ moduleId: id, slug }] : [];
+      }),
     }));
   },
-  ['courses-published-summary'],
+  ['courses-published-summary-v2'],
   coursesCacheConfig
 );
 

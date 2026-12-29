@@ -21,6 +21,8 @@ export interface Quiz {
   /** SEO overrides (Google title / description) */
   metaTitle?: string | null;
   metaDescription?: string | null;
+  /** Cours du quiz, quand il est chargé (titres Google, fil d'Ariane) */
+  course?: { title: string; slug: string; moduleId: string; moduleTitle: string } | null;
   featured_media: number;
   featured_media_url?: string;
   acf?: {
