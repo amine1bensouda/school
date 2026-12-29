@@ -72,14 +72,19 @@ const COURSE_PAGE_SELECT = {
   },
 };
 
+/** Décode un slug d'URL. Les espaces arrivent parfois encore en %20. */
+export function decodeRouteSlug(slug: string): string {
+  const trimmed = slug.trim();
+  try {
+    return decodeURIComponent(trimmed).trim();
+  } catch {
+    return trimmed;
+  }
+}
+
 /** Ancien slug (QBank) vers le slug publié, quand le cours a été renommé. */
 async function resolvePublishedCourseSlug(slug: string): Promise<string | null> {
-  let requested = slug.trim();
-  try {
-    requested = decodeURIComponent(requested).trim();
-  } catch {
-    // Le slug est déjà lisible.
-  }
+  const requested = decodeRouteSlug(slug);
   if (!requested) return null;
 
   const exact = await prisma.course.findFirst({

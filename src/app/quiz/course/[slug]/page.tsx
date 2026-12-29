@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import CourseSchema from '@/components/SEO/CourseSchema';
 import CourseLanding from '@/components/Course/CourseLanding';
 import LessonDocumentView from '@/components/Lesson/LessonDocument';
-import { getCourseBySlug, getPublishedCoursesSummary } from '@/lib/course-service';
+import { decodeRouteSlug, getCourseBySlug, getPublishedCoursesSummary } from '@/lib/course-service';
 import { courseGuideKey, getCourseGuide } from '@/lib/course-guides';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 import { lessonDisplayTitle, stripHtml } from '@/lib/utils';
@@ -88,7 +88,7 @@ export default async function CoursePage({ params }: PageProps) {
     notFound();
   }
 
-  if (slug !== course.slug) {
+  if (decodeRouteSlug(slug) !== course.slug) {
     permanentRedirect(`/quiz/course/${encodeURIComponent(course.slug)}/practice`);
   }
 

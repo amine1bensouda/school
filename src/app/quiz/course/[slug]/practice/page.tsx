@@ -6,7 +6,7 @@ import BackgroundPattern from '@/components/Layout/BackgroundPatternClient';
 import Accordion from '@/components/Layout/Accordion';
 import QuizCard from '@/components/Quiz/QuizCard';
 import SafeHtmlRenderer from '@/components/Common/SafeHtmlRenderer';
-import { getCourseBySlug } from '@/lib/course-service';
+import { decodeRouteSlug, getCourseBySlug } from '@/lib/course-service';
 
 export const revalidate = 300;
 
@@ -39,7 +39,7 @@ export default async function CoursePracticePage({ params }: PageProps) {
     notFound();
   }
 
-  if (slug !== course.slug) {
+  if (decodeRouteSlug(slug) !== course.slug) {
     permanentRedirect(`/quiz/course/${encodeURIComponent(course.slug)}/practice`);
   }
 

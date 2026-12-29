@@ -5,7 +5,7 @@ import Navigation from '@/components/Layout/Navigation';
 import BackgroundPattern from '@/components/Layout/BackgroundPattern';
 import { getCourseGuide } from '@/lib/course-guides';
 import { getCourseLesson, getCourseLessons } from '@/lib/course-lessons';
-import { getCourseBySlug } from '@/lib/course-service';
+import { decodeRouteSlug, getCourseBySlug } from '@/lib/course-service';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 export const revalidate = 300;
@@ -20,8 +20,9 @@ async function resolveParams(params: PageProps['params']) {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug, lesson: lessonSlug } = await resolveParams(params);
-  const guide = getCourseGuide(slug);
-  const lesson = getCourseLesson(slug, lessonSlug);
+  const courseSlug = decodeRouteSlug(slug);
+  const guide = getCourseGuide(courseSlug);
+  const lesson = getCourseLesson(courseSlug, lessonSlug);
 
   if (!guide || !lesson) {
     return {
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `${lesson.title} | ${guide.name}`;
-  const canonical = `/quiz/course/${encodeURIComponent(slug)}/lesson/${lesson.slug}`;
+  const canonical = `/quiz/course/${encodeURIComponent(courseSlug)}/lesson/${lesson.slug}`;
 
   return {
     title,
@@ -48,8 +49,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CourseLessonPage({ params }: PageProps) {
   const { slug, lesson: lessonSlug } = await resolveParams(params);
-  const guide = getCourseGuide(slug);
-  const lesson = getCourseLesson(slug, lessonSlug);
+  const courseSlug = decodeRouteSlug(slug);
+  const guide = getCourseGuide(courseSlug);
+  const lesson = getCourseLesson(courseSlug, lessonSlug);
 
   if (!guide || !lesson) {
     notFound();
@@ -57,20 +59,20 @@ export default async function CourseLessonPage({ params }: PageProps) {
 
   let course: Awaited<ReturnType<typeof getCourseBySlug>> = null;
   try {
-    course = await getCourseBySlug(slug);
+    course = await getCourseBySlug(courseSlug);
   } catch {
     course = null;
   }
 
-  if (course && course.slug !== slug) {
+  if (course && course.slug !== courseSlug) {
     permanentRedirect(
       `/quiz/course/${encodeURIComponent(course.slug)}/lesson/${encodeURIComponent(lesson.slug)}`
     );
   }
 
   const courseTitle = course?.title ?? guide.name;
-  const courseHref = `/quiz/course/${encodeURIComponent(course?.slug ?? slug)}`;
-  const lessons = getCourseLessons(course?.slug ?? slug);
+  const courseHref = `/quiz/course/${encodeURIComponent(course?.slug ?? courseSlug)}`;
+  const lessons = getCourseLessons(course?.slug ?? courseSlug);
   const index = lessons.findIndex((item) => item.slug === lesson.slug);
   const previous = index > 0 ? lessons[index - 1] : undefined;
   const next = index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : undefined;

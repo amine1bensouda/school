@@ -20,7 +20,7 @@ export default function CourseCard({
 }: CourseCardProps) {
   return (
     <Link
-      href={`/quiz/course/${slug}`}
+      href={`/quiz/course/${encodeURIComponent(slug)}`}
       className="group w-full text-left p-6 rounded-xl border-2 border-gray-200 bg-white hover:border-indigo-300 hover:shadow-md transition-all duration-300 block"
     >
       <div className="flex items-start justify-between mb-4">
